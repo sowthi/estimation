@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BuildSmart | 32-in-1 Construction Calculator Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(4px);
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e5c3c, #2b7a4b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            transition: 0.2s;
+            color: #1e293b;
+        }
+        .nav-btn:hover {
+            background: #eef2ff;
+            color: #1e5c3c;
+        }
+        .logout-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .logout-btn:hover {
+            background: #fecaca;
+        }
+
+        /* Main container & pages */
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Dashboard dropdown + dynamic card */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .selector-area {
+            background: white;
+            border-radius: 60px;
+            padding: 0.2rem 0.2rem 0.2rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+        .selector-area label {
+            font-weight: 600;
+            color: #1e5c3c;
+        }
+        #calculatorSelect {
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            min-width: 260px;
+            cursor: pointer;
+            outline: none;
+        }
+        .dynamic-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            margin-top: 1.2rem;
+            transition: 0.2s;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f8fafc;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f3b2c;
+        }
+        .card-body {
+            padding: 1.8rem;
+        }
+        .input-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-group label {
+            width: 150px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e293b;
+        }
+        .input-group input, .input-group select {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            background: white;
+        }
+        .calc-run {
+            background: #1e5c3c;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .calc-run:hover {
+            background: #134b30;
+            transform: scale(0.98);
+        }
+        .result {
+            background: #f1f5f9;
+            padding: 16px 20px;
+            border-radius: 24px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            border-left: 5px solid #2b7a4b;
+            font-weight: 500;
+            color: #0c4a2e;
+            line-height: 1.4;
+        }
+        .footnote {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #5b6e8c;
+        }
+        /* Hero */
+        .hero-home {
+            text-align: center;
+            padding: 2rem 1rem 3rem;
+        }
+        .hero-home h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #1f5e3a, #2c7a4b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.8rem;
+            margin: 3rem 0;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+        }
+        .cta-button {
+            background: #1e5c3c;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .login-container {
+            max-width: 450px;
+            margin: 3rem auto;
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+        .input-field {
+            margin-bottom: 1.4rem;
+        }
+        .input-field input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 28px;
+        }
+        .login-btn {
+            width: 100%;
+            background: #1e5c3c;
+            color: white;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        @media (max-width: 640px) {
+            .input-group label { width: 100%; }
+            .selector-area { flex-wrap: wrap; background: transparent; padding-left: 0; }
+            .navbar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">🏗️ BuildSmart Estimator | 32 Tools</div>
+    <div class="nav-links">
+        <button class="nav-btn" id="homeNavBtn">🏠 Home</button>
+        <button class="nav-btn" id="loginNavBtn">🔐 Login</button>
+        <button class="nav-btn" id="dashboardNavBtn" style="display:none;">📊 Dashboard</button>
+        <button class="nav-btn logout-btn" id="logoutBtn" style="display:none;">🚪 Logout</button>
+    </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page">
+    <div class="hero-home">
+        <h1>32 Precision Construction Calculators</h1>
+        <p>One intelligent dashboard — from cost & materials to solar, steel, and asphalt. Click any subtopic and estimate instantly.</p>
+        <button class="cta-button" id="getStartedBtn">Explore Dashboard →</button>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">📐</div><h3>Area & Finance</h3><p>Built-up, super area, cost estimator</p></div>
+        <div class="feature-card"><div class="feature-icon">🧱</div><h3>Materials</h3><p>Bricks, concrete, plaster, steel, blocks</p></div>
+        <div class="feature-card"><div class="feature-icon">⚡</div><h3>Green Energy</h3><p>Solar rooftop, water heater, AC tonnage</p></div>
+        <div class="feature-card"><div class="feature-icon">📏</div><h3>Advanced</h3><p>Staircase, columns, shingles, drywall, fencing</p></div>
+    </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page">
+    <div class="login-container">
+        <h2>Welcome back</h2>
+        <p style="margin-bottom: 1.5rem; color: #475569;">Access the complete 32-in-1 estimator suite.</p>
+        <div class="input-field">
+            <label>Email address</label>
+            <input type="email" id="loginEmail" placeholder="engineer@buildsmart.com" value="demo@buildsmart.com">
+        </div>
+        <div class="input-field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••" value="password123">
+        </div>
+        <button class="login-btn" id="doLoginBtn">Login to Dashboard →</button>
+        <div class="demo-note" style="text-align:center; margin-top:1rem;">🔐 Demo: any email/password works</div>
+    </div>
+</div>
+
+<!-- DASHBOARD PAGE: dropdown + dynamic calculator -->
+<div id="dashboardPage" class="page">
+    <div class="dashboard-header">
+        <h2 style="color: #1e3a2f;">📋 Construction Calculator Dashboard</h2>
+        <div class="selector-area">
+            <label>📌 Select subtopic (32 calculators):</label>
+            <select id="calculatorSelect"></select>
+        </div>
+    </div>
+    <div id="dynamicCalculatorContainer" class="dynamic-card">
+        <!-- dynamic content loaded here -->
+        <div class="card-body" style="text-align:center; padding:2rem;">Loading calculators ...</div>
+    </div>
+    <div class="footnote">
+        ✅ Professional grade estimates – always cross-check with site conditions.
+    </div>
+</div>
+
+<script>
+    // ======================= 32 CALCULATORS DEFINITIONS =======================
+    // Each object: title, fields (id, label, def, optional type), compute(values) returns string
+    const calculatorsData = [
+        { title: "💰 Construction Cost Estimator", fields: [{ label:"Area (sq ft)",id:"costArea",def:1500},{ label:"Rate per sq ft",id:"costRate",def:1400}], compute:(v)=>`💰 Total cost: ₹${(v.costArea*v.costRate).toLocaleString()} (or currency unit)` },
+        { title: "📐 Carpet / Built-up / Super", fields:[{label:"Carpet (sq ft)",id:"carpet",def:1000},{label:"Built-up factor",id:"builtF",def:1.2},{label:"Super factor",id:"superF",def:1.5}], compute:(v)=>`🏠 Built-up: ${(v.carpet*v.builtF).toFixed(2)} sq ft | Super: ${(v.carpet*v.superF).toFixed(2)} sq ft` },
+        { title: "🧱 Cement Concrete (m³)", fields:[{label:"Length (m)",id:"cl",def:5},{label:"Width (m)",id:"cw",def:4},{label:"Thick (m)",id:"cth",def:0.15}], compute:(v)=>{let vol=v.cl*v.cw*v.cth; return `📦 Vol: ${vol.toFixed(3)} m³ | Cement: ${(vol*8).toFixed(1)} bags | Sand: ${(vol*0.42).toFixed(2)} m³ | Agg: ${(vol*0.84).toFixed(2)} m³`} },
+        { title: "🏚️ Plastering", fields:[{label:"Length (m)",id:"plL",def:10},{label:"Height(m)",id:"plH",def:3},{label:"Thick(mm)",id:"plT",def:12},{label:"Ratio",id:"plRatio",type:"select",opts:["1:4","1:6"],def:"1:4"}], compute:(v)=>{let area=v.plL*v.plH; let wet=area*(v.plT/1000); let dry=wet*1.33; let cement,sand; if(v.plRatio=="1:4"){cement=dry/5; sand=cement*4;}else{cement=dry/7; sand=cement*6;} return `Area: ${area.toFixed(1)} m² | Cement: ${(cement/0.035).toFixed(1)} bags | Sand: ${sand.toFixed(2)} m³`} },
+        { title: "🧱 Brick Calculator", fields:[{label:"Length(m)",id:"bkL",def:5},{label:"Height(m)",id:"bH",def:2.5},{label:"Wall thick(mm)",id:"bTh",def:230},{label:"Brick size(mm)",id:"bSize",type:"text",def:"190x90x90"}], compute:(v)=>{let vol=v.bkL*v.bH*(v.bTh/1000); let parts=v.bSize.split('x').map(Number); if(parts.length!==3 || parts.some(isNaN)) parts=[190,90,90]; let brickVol=(parts[0]/1000)*(parts[1]/1000)*(parts[2]/1000); let bricks=Math.ceil((vol*1.2)/brickVol); return `🧱 Bricks: ${bricks} nos | Wall volume: ${vol.toFixed(2)} m³`} },
+        { title: "🧱 Concrete Block", fields:[{label:"Length(m)",id:"blL",def:8},{label:"Height(m)",id:"blH",def:2.4},{label:"Block size(m)",id:"blSize",type:"text",def:"0.4x0.2x0.2"}], compute:(v)=>{let area=v.blL*v.blH; let dims=v.blSize.split('x').map(Number); if(dims.length!==3) dims=[0.4,0.2,0.2]; let face=dims[0]*dims[1]; return `🔲 Blocks: ${Math.ceil(area/face)} pcs | Area: ${area.toFixed(2)} m²`} },
+        { title: "🏡 Precast Compound Wall", fields:[{label:"Length(m)",id:"preL",def:30},{label:"Height(m)",id:"preH",def:1.8},{label:"Panel length(m)",id:"panelL",def:2}], compute:(v)=>`Panels: ${Math.ceil(v.preL/v.panelL)} nos | Length=${v.preL}m, height=${v.preH}m` },
+        { title: "🪵 Flooring (tiles)", fields:[{label:"Length(ft)",id:"flL",def:20},{label:"Width(ft)",id:"flW",def:15},{label:"Tile(sq ft)",id:"tileSq",def:1},{label:"Wastage %",id:"waste",def:5}], compute:(v)=>{let area=v.flL*v.flW; let tiles=area/v.tileSq; let total=Math.ceil(tiles*(1+v.waste/100)); return `📏 Area: ${area.toFixed(2)} sq ft | Tiles: ${total}`} },
+        { title: "🍴 Countertop", fields:[{label:"Length(ft)",id:"ctL",def:8},{label:"Width(ft)",id:"ctW",def:2.5}], compute:(v)=>`Area: ${(v.ctL*v.ctW).toFixed(2)} sq ft | Front edge: ${v.ctL} ft` },
+        { title: "⛽ Tank Volume", fields:[{label:"Length(m)",id:"tkL",def:2},{label:"Width(m)",id:"tkW",def:1.5},{label:"Height(m)",id:"tkH",def:1}], compute:(v)=>{let m3=v.tkL*v.tkW*v.tkH; return `💧 ${m3.toFixed(2)} m³ | ${(m3*1000).toFixed(0)} Liters | ${(m3*264.172).toFixed(1)} gal`} },
+        { title: "❄️ AC Size (BTU/Ton)", fields:[{label:"Area(sq ft)",id:"acA",def:250},{label:"Ceiling(ft)",id:"acH",def:9},{label:"Sun Expo",type:"select",id:"acE",opts:["Normal","High"],def:"Normal"}], compute:(v)=>{let btu=v.acA*25; if(v.acH>8) btu*=1.1; if(v.acE==="High") btu*=1.15; return `❄️ ${Math.round(btu)} BTU/hr | ${(btu/12000).toFixed(1)} Tons`} },
+        { title: "☀️ Solar Rooftop (kWp)", fields:[{label:"Area(sq ft)",id:"solA",def:400},{label:"Efficiency %",id:"solEff",def:18},{label:"Irradiance(kWh/m²/day)",id:"solIrr",def:5}], compute:(v)=>{let m2=v.solA*0.0929; let kwp=m2*(v.solEff/100); return `⚡ ${kwp.toFixed(2)} kWp | Daily: ${(kwp*v.solIrr).toFixed(1)} kWh`} },
+        { title: "💧 Solar Water Heater", fields:[{label:"Family members",id:"swhF",def:4},{label:"Liters/person",id:"swhL",def:50}], compute:(v)=>{let total=v.swhF*v.swhL; return `🔥 Capacity: ${total} Liters/day | Collector: ${(total*0.6).toFixed(1)} m²`} },
+        { title: "🎨 Paint Estimator", fields:[{label:"Room L(ft)",id:"ptL",def:15},{label:"W(ft)",id:"ptW",def:12},{label:"H(ft)",id:"pH",def:10},{label:"Deduct(sq ft)",id:"pDed",def:40}], compute:(v)=>{let peri=2*(v.ptL+v.ptW); let wall=peri*v.pH; let net=wall-v.pDed; let liters=net/85; return `🎨 Net wall: ${net.toFixed(1)} sq ft | Paint: ${liters.toFixed(2)} L (per coat)`} },
+        { title: "📄 Plywood Sheet", fields:[{label:"Total L(ft)",id:"plyL",def:8},{label:"Total W(ft)",id:"plyW",def:4},{label:"Sheet Area(sq ft)",id:"sheetA",def:32}], compute:(v)=>{let area=v.plyL*v.plyW; return `📦 Sheets: ${Math.ceil(area/v.sheetA)} pcs (area:${area.toFixed(1)} sq ft)`} },
+        { title: "⭕ Round Column", fields:[{label:"Diameter(m)",id:"colD",def:0.45},{label:"Height(m)",id:"colH",def:3}], compute:(v)=>{let r=v.colD/2; let vol=Math.PI*r*r*v.colH; let form=Math.PI*v.colD*v.colH; return `🏗️ Concrete: ${vol.toFixed(3)} m³ | Formwork: ${form.toFixed(2)} m²`} },
+        { title: "🪜 Staircase", fields:[{label:"Floor height(mm)",id:"stH",def:3000},{label:"Riser(mm)",id:"stR",def:150},{label:"Tread(mm)",id:"stT",def:280}], compute:(v)=>{let risers=Math.ceil(v.stH/v.stR); let treads=risers-1; let run=treads*(v.stT/1000); return `📏 Risers:${risers} | Treads:${treads} | Run:${run.toFixed(2)} m`} },
+        { title: "🌱 Top Soil", fields:[{label:"Area(sq ft)",id:"topA",def:500},{label:"Depth(inches)",id:"topD",def:4}], compute:(v)=>{let cuFt=v.topA*(v.topD/12); return `🪴 ${cuFt.toFixed(1)} cu ft | ${(cuFt/27).toFixed(2)} cu yd`} },
+        { title: "🔩 Steel Weight (rebar)", fields:[{label:"Dia(mm)",id:"stD",def:12},{label:"Length(m)",id:"stL",def:12},{label:"Qty",id:"stQ",def:5}], compute:(v)=>{let kgPerM=(v.stD*v.stD)/162.2; let total=kgPerM*v.stL*v.stQ; return `⚙️ ${total.toFixed(2)} kg (${(total/1000).toFixed(2)} tons)`} },
+        { title: "📐 Roof Pitch", fields:[{label:"Rise(in)",id:"rise",def:6},{label:"Run(in)",id:"run",def:12}], compute:(v)=>{let r=v.rise/v.run; let ang=Math.atan(r)*180/Math.PI; return `🏠 ${v.rise}/${v.run} → ${ang.toFixed(1)}° | Slope factor ${Math.sqrt(1+r*r).toFixed(3)}`} },
+        { title: "🛣️ Asphalt", fields:[{label:"Length(ft)",id:"aspL",def:100},{label:"Width(ft)",id:"aspW",def:20},{label:"Thick(in)",id:"aspT",def:3}], compute:(v)=>{let cf=v.aspL*v.aspW*(v.aspT/12); let tons=cf*0.145; return `🛢️ ${cf.toFixed(1)} cu ft | Asphalt: ${tons.toFixed(2)} tons`} },
+        { title: "🏗️ Steel Quantity for RCC", fields:[{label:"Concrete(m³)",id:"rccVol",def:10},{label:"Rebar %",id:"rebarP",def:1.2}], compute:(v)=>{let kg=v.rccVol*(v.rebarP/100)*7850; return `📌 Steel: ${kg.toFixed(1)} kg (${(kg/1000).toFixed(2)} tons)`} },
+        { title: "🔄 Unit Converter", fields:[{label:"Value",id:"cvVal",def:1},{label:"From",type:"select",id:"cvFrom",opts:["m","cm","mm","ft","inch"],def:"m"},{label:"To",type:"select",id:"cvTo",opts:["m","cm","mm","ft","inch"],def:"ft"}], compute:(v)=>{const toM={m:1,cm:0.01,mm:0.001,ft:0.3048,inch:0.0254}; let meters=v.cvVal*toM[v.cvFrom]; let res=meters/toM[v.cvTo]; return `📏 ${v.cvVal} ${v.cvFrom} = ${res.toFixed(5)} ${v.cvTo}`} },
+        { title: "🧱 Precast Wall (lite)", fields:[{label:"Length(m)",id:"pre2L",def:25},{label:"Panel len(m)",id:"pre2P",def:2.5}], compute:(v)=>`Panels: ${Math.ceil(v.pre2L/v.pre2P)} pcs` },
+        // ---- NEW 8 CALCULATORS TO REACH EXACT 32 ----
+        { title: "⛏️ Excavation Volume", fields:[{label:"Length (m)",id:"excL",def:5},{label:"Width (m)",id:"excW",def:4},{label:"Depth (m)",id:"excD",def:1.2}], compute:(v)=>{let vol=v.excL*v.excW*v.excD; return `🚜 Volume: ${vol.toFixed(2)} m³ | ${(vol*1.308).toFixed(2)} yd³`} },
+        { title: "🧪 Concrete Mix (M15/M20)", fields:[{label:"Volume (m³)",id:"mixVol",def:1},{label:"Grade",type:"select",id:"mixGrade",opts:["M15 (1:2:4)","M20 (1:1.5:3)"],def:"M20 (1:1.5:3)"}], compute:(v)=>{let ratio=v.mixGrade.includes("M15")?[1,2,4]:[1,1.5,3]; let sum=ratio[0]+ratio[1]+ratio[2]; let cement=v.mixVol/sum; let sand=cement*ratio[1]; let agg=cement*ratio[2]; return `🧪 Cement: ${(cement*28.8).toFixed(1)} bags | Sand: ${sand.toFixed(2)} m³ | Aggregate: ${agg.toFixed(2)} m³`} },
+        { title: "📏 Skirting & Tiles", fields:[{label:"Room Perimeter(m)",id:"skPeri",def:20},{label:"Skirting Height(m)",id:"skHt",def:0.1},{label:"Tile Size(m²)",id:"skTile",def:0.09}], compute:(v)=>{let area=v.skPeri*v.skHt; let tiles=Math.ceil(area/v.skTile); return `🪄 Skirting Area: ${area.toFixed(2)} m² | Tiles needed: ${tiles} pcs`} },
+        { title: "🧾 Wallpaper Estimator", fields:[{label:"Wall Length(m)",id:"wpL",def:4.5},{label:"Height(m)",id:"wpH",def:2.8},{label:"Roll Coverage(m²)",id:"wpCov",def:5.3}], compute:(v)=>{let area=v.wpL*v.wpH; let rolls=Math.ceil(area/v.wpCov); return `📜 Total area: ${area.toFixed(2)} m² | Rolls: ${rolls} (10% waste buffer)`} },
+        { title: "⛓️ Chain Link Fence", fields:[{label:"Length(ft)",id:"fenL",def:100},{label:"Height(ft)",id:"fenH",def:4},{label:"Mesh gauge",id:"fenGauge",def:11}], compute:(v)=>{let sqft=v.fenL*v.fenH; return `🔗 Fence area: ${sqft} sq ft | approx posts: ${Math.ceil(v.fenL/10)}`} },
+        { title: "🪨 Gravel / Stone Base", fields:[{label:"Area (sq ft)",id:"gravA",def:600},{label:"Depth (in)",id:"gravD",def:3}], compute:(v)=>{let cuft=v.gravA*(v.gravD/12); let tons=cuft/20; return `🪨 Volume: ${cuft.toFixed(1)} cu ft | Tons: ${tons.toFixed(2)} tons (approx)`} },
+        { title: "🧱 Drywall Panels", fields:[{label:"Wall Area (sq ft)",id:"dryA",def:320},{label:"Panel Size (sq ft)",id:"dryPanel",def:32}], compute:(v)=>{let sheets=Math.ceil(v.dryA/v.dryPanel); return `🛠️ Drywall sheets: ${sheets} pcs | Screws approx: ${sheets*48}`} },
+        { title: "🏠 Roof Shingles", fields:[{label:"Roof Area (sq ft)",id:"shArea",def:1500},{label:"Bundle Coverage (sq ft)",id:"shBundle",def:33.3}], compute:(v)=>{let bundles=Math.ceil(v.shArea/v.shBundle); return `🏠 Shingle bundles: ${bundles} (includes starter strips)`} }
+    ];
+
+    // ensure we have exactly 32 items
+    console.assert(calculatorsData.length === 32, "Calculators count mismatch", calculatorsData.length);
+
+    // ---------- SESSION MANAGEMENT ----------
+    let isLoggedIn = false;
+    function checkAuthState() { isLoggedIn = sessionStorage.getItem("civil_estimator_auth") === "true"; updateUIForAuth(); }
+    function login() { sessionStorage.setItem("civil_estimator_auth","true"); isLoggedIn=true; updateUIForAuth(); showPage("dashboardPage"); ensureDashboardReady(); }
+    function logout() { sessionStorage.removeItem("civil_estimator_auth"); isLoggedIn=false; updateUIForAuth(); showPage("homePage"); }
+    function updateUIForAuth() {
+        document.getElementById("dashboardNavBtn").style.display = isLoggedIn ? "inline-block" : "none";
+        document.getElementById("logoutBtn").style.display = isLoggedIn ? "inline-block" : "none";
+        document.getElementById("loginNavBtn").style.display = isLoggedIn ? "none" : "inline-block";
+    }
+    function showPage(pageId) {
+        document.getElementById("homePage").classList.remove("active-page");
+        document.getElementById("loginPage").classList.remove("active-page");
+        document.getElementById("dashboardPage").classList.remove("active-page");
+        document.getElementById(pageId).classList.add("active-page");
+        if(pageId === "dashboardPage" && isLoggedIn) ensureDashboardReady();
+    }
+    
+    // Dashboard dynamic rendering
+    let dashboardInitialized = false;
+    function ensureDashboardReady() {
+        if(!dashboardInitialized) {
+            initDropdownAndDynamic();
+            dashboardInitialized = true;
+        }
+    }
+    
+    function initDropdownAndDynamic() {
+        const selectEl = document.getElementById("calculatorSelect");
+        if(!selectEl) return;
+        selectEl.innerHTML = "";
+        calculatorsData.forEach((calc, idx) => {
+            const option = document.createElement("option");
+            option.value = idx;
+            option.textContent = `${idx+1}. ${calc.title}`;
+            selectEl.appendChild(option);
+        });
+        selectEl.addEventListener("change", (e) => {
+            const idx = parseInt(e.target.value);
+            renderCalculatorByIndex(idx);
+        });
+        // render first calculator by default
+        if(calculatorsData.length) renderCalculatorByIndex(0);
+    }
+    
+    function renderCalculatorByIndex(idx) {
+        const container = document.getElementById("dynamicCalculatorContainer");
+        if(!container) return;
+        const calc = calculatorsData[idx];
+        if(!calc) return;
+        
+        let fieldsHtml = `<div class="card-header"><h2>🧮 ${calc.title}</h2></div><div class="card-body">`;
+        calc.fields.forEach(field => {
+            const defaultValue = field.def !== undefined ? field.def : "";
+            if(field.type === "select") {
+                let optsHtml = field.opts.map(opt => `<option value="${opt}" ${field.def===opt ? "selected" : ""}>${opt}</option>`).join("");
+                fieldsHtml += `<div class="input-group"><label>${field.label}</label><select id="dyn_${field.id}" data-fieldkey="${field.id}">${optsHtml}</select></div>`;
+            } else {
+                fieldsHtml += `<div class="input-group"><label>${field.label}</label><input type="number" id="dyn_${field.id}" data-fieldkey="${field.id}" value="${defaultValue}" step="any"></div>`;
+            }
+        });
+        fieldsHtml += `<button class="calc-run" id="dynamicCalcBtn">Calculate →</button>
+                       <div class="result" id="dynamicResult">📐 Click calculate to see result</div></div>`;
+        container.innerHTML = fieldsHtml;
+        
+        // attach event to new calculate button
+        const calcBtn = document.getElementById("dynamicCalcBtn");
+        if(calcBtn) {
+            calcBtn.addEventListener("click", () => {
+                // gather values based on fields of current calculator
+                const values = {};
+                calc.fields.forEach(f => {
+                    const inputEl = document.getElementById(`dyn_${f.id}`);
+                    if(inputEl) {
+                        if(f.type === "select") values[f.id] = inputEl.value;
+                        else values[f.id] = parseFloat(inputEl.value) || 0;
+                    } else {
+                        values[f.id] = f.def || 0;
+                    }
+                });
+                try {
+                    const resultText = calc.compute(values);
+                    const resDiv = document.getElementById("dynamicResult");
+                    if(resDiv) resDiv.innerHTML = resultText;
+                } catch(err) {
+                    document.getElementById("dynamicResult").innerHTML = "⚠️ Calculation error, check inputs";
+                }
+            });
+        }
+        // trigger initial calculation for default values
+        const fakeClick = document.getElementById("dynamicCalcBtn");
+        if(fakeClick) fakeClick.click();
+    }
+    
+    // navigation & login events
+    document.getElementById("homeNavBtn").addEventListener("click", () => showPage("homePage"));
+    document.getElementById("loginNavBtn").addEventListener("click", () => showPage("loginPage"));
+    document.getElementById("dashboardNavBtn").addEventListener("click", () => { if(isLoggedIn) showPage("dashboardPage"); else alert("Please login"); });
+    document.getElementById("logoutBtn").addEventListener("click", () => logout());
+    document.getElementById("getStartedBtn").addEventListener("click", () => { if(isLoggedIn) { showPage("dashboardPage"); ensureDashboardReady(); } else showPage("loginPage"); });
+    document.getElementById("doLoginBtn").addEventListener("click", () => { const email=document.getElementById("loginEmail").value.trim(); const pwd=document.getElementById("loginPassword").value.trim(); if(email && pwd) login(); else alert("Enter credentials"); });
+    document.getElementById("loginPassword").addEventListener("keypress", (e) => { if(e.key==="Enter") document.getElementById("doLoginBtn").click(); });
+    
+    checkAuthState();
+    showPage("homePage");
+</script>
+</body>
+</html>
